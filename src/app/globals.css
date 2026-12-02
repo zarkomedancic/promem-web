@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  --background: #020617;
+  --foreground: #f8fafc;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  background: #020617;
+  overscroll-behavior-y: none;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  overscroll-behavior-y: none;
+}
+
+/* Tamni prozirni prozor sa sasvim tankim (~10px) fiksnim blur rubom */
+.soft-dark-panel {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.soft-dark-panel::before {
+  content: "";
+  position: absolute;
+  inset: -3px -4px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 18px;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      transparent 0px,
+      rgba(0, 0, 0, 0.75) 5px,
+      #000 10px,
+      #000 calc(100% - 10px),
+      rgba(0, 0, 0, 0.75) calc(100% - 5px),
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0px,
+      rgba(0, 0, 0, 0.75) 5px,
+      #000 10px,
+      #000 calc(100% - 10px),
+      rgba(0, 0, 0, 0.75) calc(100% - 5px),
+      transparent 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent 0px,
+      rgba(0, 0, 0, 0.75) 5px,
+      #000 10px,
+      #000 calc(100% - 10px),
+      rgba(0, 0, 0, 0.75) calc(100% - 5px),
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0px,
+      rgba(0, 0, 0, 0.75) 5px,
+      #000 10px,
+      #000 calc(100% - 10px),
+      rgba(0, 0, 0, 0.75) calc(100% - 5px),
+      transparent 100%
+    );
+  mask-composite: intersect;
+}
+
+.soft-dark-panel::after {
+  content: "";
+  position: absolute;
+  inset: -5px -6px;
+  z-index: -2;
+  pointer-events: none;
+  border-radius: 20px;
+  background: rgba(2, 6, 23, 0.36);
+  filter: blur(6px);
+}
+
+/* Blaga sjena teksta radi čitljivosti preko prozirnije podloge */
+.soft-dark-panel p,
+.soft-dark-panel li,
+.soft-dark-panel h1,
+.soft-dark-panel h2,
+.soft-dark-panel h3 {
+  text-shadow: 0 1px 10px rgba(2, 6, 23, 0.55);
+}
+
+/* Zabrana lomljenja riječi u dva reda u svim tekstualnim kućicama */
+p, li, h1, h2, h3, h4, span, div {
+  hyphens: none;
+  -webkit-hyphens: none;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
