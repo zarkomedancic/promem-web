@@ -19,10 +19,10 @@ export const metadata: Metadata = {
     "Za tvrtke koje su prerasle improvizaciju. Detektiramo skrivene operativne gubitke, zatvaramo sigurnosne i financijske pukotine te gradimo sustave koji rade bez vas.",
   icons: {
     icon: [
-      { url: "/promem-icon-v3.svg?v=3", type: "image/svg+xml" },
+      { url: "/promem-icon-v4.svg?v=4", type: "image/svg+xml" },
     ],
-    shortcut: "/promem-icon-v3.svg?v=3",
-    apple: "/promem-icon-v3.svg?v=3",
+    shortcut: "/promem-icon-v4.svg?v=4",
+    apple: "/promem-icon-v4.svg?v=4",
   },
 };
 
