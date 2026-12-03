@@ -577,7 +577,7 @@ export default function Home() {
                 <GlowText text={t.hero.h1Line1} variant="light" delayMs={180} />
               </span>
               <span className="block mt-1.5 text-[#2C3742]">
-                <GlowText text={t.hero.h1Line2} variant="light" delayMs={1150} />
+                <GlowText text={t.hero.h1Line2} variant="light" delayMs={180} afterTexts={[t.hero.h1Line1]} />
               </span>
             </h1>
 
@@ -592,7 +592,7 @@ export default function Home() {
                 onClick={() => scrollToSection('kontakt')}
                 className="relative overflow-hidden inline-flex items-center justify-center px-7 py-3.5 bg-[#182026] text-slate-50 text-sm sm:text-base font-semibold rounded-[8px] hover:bg-[#008F5F] transition-all duration-200 shadow-lg shadow-slate-950/25 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
               >
-                <GlowCellSweep delayMs={2100} />
+                <GlowCellSweep delayMs={180} afterTexts={[t.hero.h1Line1, t.hero.h1Line2]} />
                 <span className="relative z-20">{t.hero.cta}</span>
               </button>
             </div>
@@ -652,7 +652,7 @@ export default function Home() {
                     <h3
                       className={`${plusJakartaSans.className} text-lg sm:text-xl font-bold text-[#F5F5F4] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]`}
                     >
-                      <GlowText text={t.transformation.before.heading} delayMs={1100} />
+                      <GlowText text={t.transformation.before.heading} delayMs={180} afterTexts={[t.transformation.heading]} />
                     </h3>
                     <span
                       aria-hidden="true"
@@ -691,7 +691,7 @@ export default function Home() {
                     <h3
                       className={`${plusJakartaSans.className} text-lg sm:text-xl font-bold text-[#FAF8F5] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]`}
                     >
-                      <GlowText text={t.transformation.after.heading} delayMs={1650} />
+                      <GlowText text={t.transformation.after.heading} delayMs={180} afterTexts={[t.transformation.heading, t.transformation.before.heading]} />
                     </h3>
                     <span
                       aria-hidden="true"
@@ -757,7 +757,7 @@ export default function Home() {
               <h2
                 className={`${plusJakartaSans.className} text-2xl sm:text-3xl md:text-[38px] font-extrabold text-slate-50 mt-1.5 tracking-tight leading-[1.15] drop-shadow-[0_4px_22px_rgba(0,0,0,0.95)]`}
               >
-                {t.services.heading}
+                <GlowText text={t.services.heading} delayMs={180} />
               </h2>
               <div className="w-14 h-[2px] bg-gradient-to-r from-amber-200/90 via-[#34d399] to-transparent mt-3.5" />
             </div>
@@ -774,28 +774,57 @@ export default function Home() {
                       : 'md:pl-8'
                     }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <span className="text-[11px] font-bold text-[#34d399] uppercase tracking-[0.2em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                        {card.badge}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="text-xs font-bold tracking-widest text-amber-200/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => scrollToSection('kontakt')}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        scrollToSection('kontakt');
+                      }
+                    }}
+                    className="relative overflow-hidden rounded-xl p-3 -m-3 flex-1 flex flex-col justify-between transition-colors duration-300 hover:bg-sky-400/[0.06] focus:outline-none focus-visible:ring-1 focus-visible:ring-sky-400/60 cursor-pointer"
+                  >
+                    <GlowCellSweep
+                      delayMs={180}
+                      afterTexts={[
+                        t.services.heading,
+                        ...t.services.cards.slice(0, idx + 1).map((c) => c.title),
+                      ]}
+                      afterCellsCount={idx}
+                    />
+                    <div className="relative z-20">
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <span className="text-[11px] font-bold text-[#34d399] uppercase tracking-[0.2em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                          {card.badge}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="text-xs font-bold tracking-widest text-amber-200/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
+                        >
+                          0{idx + 1}
+                        </span>
+                      </div>
+
+                      <h3
+                        className={`${plusJakartaSans.className} text-lg sm:text-xl font-bold text-slate-50 leading-snug drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]`}
                       >
-                        0{idx + 1}
-                      </span>
+                        <GlowText
+                          text={card.title}
+                          delayMs={180}
+                          afterTexts={[
+                            t.services.heading,
+                            ...t.services.cards.slice(0, idx).map((c) => c.title),
+                          ]}
+                          afterCellsCount={idx}
+                        />
+                      </h3>
+
+                      <p className="mt-3 text-slate-200 leading-relaxed text-sm text-justify hyphens-none drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+                        {card.body}
+                      </p>
                     </div>
-
-                    <h3
-                      className={`${plusJakartaSans.className} text-lg sm:text-xl font-bold text-slate-50 leading-snug drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]`}
-                    >
-                      {card.title}
-                    </h3>
-
-                    <p className="mt-3 text-slate-200 leading-relaxed text-sm text-justify hyphens-none drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
-                      {card.body}
-                    </p>
                   </div>
                 </div>
               ))}
@@ -860,7 +889,7 @@ export default function Home() {
                 <h2
                   className={`${plusJakartaSans.className} text-2xl sm:text-3xl md:text-[34px] font-extrabold text-slate-50 mt-1.5 mb-3.5 tracking-tight leading-[1.16] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]`}
                 >
-                  {t.about.heading}
+                  <GlowText text={t.about.heading} delayMs={180} />
                 </h2>
 
                 <p className="text-sm sm:text-[15px] text-slate-100 leading-relaxed font-normal mb-5 text-justify hyphens-none drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]">
@@ -874,7 +903,7 @@ export default function Home() {
                       className={`${plusJakartaSans.className} text-base sm:text-lg font-bold text-slate-50 flex items-center drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]`}
                     >
                       <span className="w-2 h-2 rounded-full bg-[#34d399] mr-2.5 shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
-                      {t.about.members.zarko.name}
+                      <GlowText text={t.about.members.zarko.name} delayMs={180} afterTexts={[t.about.heading]} />
                     </h3>
                     <p className="mt-1.5 text-xs sm:text-[13.5px] text-slate-100 leading-relaxed pl-4.5 text-justify hyphens-none drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
                       {t.about.members.zarko.bio}
@@ -887,7 +916,7 @@ export default function Home() {
                       className={`${plusJakartaSans.className} text-base sm:text-lg font-bold text-slate-50 flex items-center drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]`}
                     >
                       <span className="w-2 h-2 rounded-full bg-[#34d399] mr-2.5 shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
-                      {t.about.members.masa.name}
+                      <GlowText text={t.about.members.masa.name} delayMs={180} afterTexts={[t.about.heading, t.about.members.zarko.name]} />
                     </h3>
                     <p className="mt-1.5 text-xs sm:text-[13.5px] text-slate-100 leading-relaxed pl-4.5 text-justify hyphens-none drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
                       {t.about.members.masa.bio}
@@ -944,7 +973,7 @@ export default function Home() {
                 <h2
                   className={`${plusJakartaSans.className} text-xl sm:text-2xl md:text-[32px] font-extrabold text-slate-50 mt-1.5 tracking-tight leading-[1.18] drop-shadow-[0_4px_22px_rgba(0,0,0,0.95)]`}
                 >
-                  {t.contact.heading}
+                  <GlowText text={t.contact.heading} delayMs={180} />
                 </h2>
 
                 <p className="mt-2.5 text-xs sm:text-sm text-slate-100 max-w-xl mx-auto text-justify [text-align-last:center] hyphens-none drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
@@ -976,7 +1005,7 @@ export default function Home() {
                     <h3
                       className={`${plusJakartaSans.className} text-xl font-bold text-slate-50 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]`}
                     >
-                      {t.contact.successHeading}
+                      <GlowText text={t.contact.successHeading} delayMs={180} />
                     </h3>
                     <p className="text-slate-100 max-w-md text-sm leading-relaxed text-justify [text-align-last:center] hyphens-none drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
                       {t.contact.successBody}
@@ -1080,8 +1109,9 @@ export default function Home() {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full sm:w-auto sm:min-w-[280px] px-10 py-3.5 bg-[#00A870] text-white font-bold rounded-[8px] hover:bg-[#009060] transition-all transform hover:-translate-y-0.5 duration-200 shadow-[0_12px_32px_rgba(0,0,0,0.55)] flex items-center justify-center space-x-2 disabled:opacity-85 disabled:cursor-not-allowed cursor-pointer"
+                        className="relative overflow-hidden w-full sm:w-auto sm:min-w-[280px] px-10 py-3.5 bg-[#00A870] text-white font-bold rounded-[8px] hover:bg-[#009060] transition-all transform hover:-translate-y-0.5 duration-200 shadow-[0_12px_32px_rgba(0,0,0,0.55)] flex items-center justify-center space-x-2 disabled:opacity-85 disabled:cursor-not-allowed cursor-pointer"
                       >
+                        <GlowCellSweep delayMs={180} afterTexts={[t.contact.heading]} />
                         {isSubmitting ? (
                           <>
                             <svg
