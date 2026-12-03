@@ -113,22 +113,21 @@ div {
   overflow-wrap: break-word;
 }
 
-/* Conversational left-to-right letter blue glow (Discreet Dark & Light variants) */
+/* Conversational left-to-right letter blue glow (Calm Voice Flow) */
 @keyframes promemLetterBlueGlowDark {
   0% {
     color: inherit;
     text-shadow: none;
   }
-  38% {
+  30% {
     color: #bae6fd;
     text-shadow:
       0 0 9px rgba(56, 189, 248, 0.42),
-      0 0 18px rgba(14, 165, 233, 0.24);
+      0 0 18px rgba(14, 165, 233, 0.22);
   }
-  68% {
+  62% {
     color: #e0f2fe;
-    text-shadow:
-      0 0 6px rgba(56, 189, 248, 0.22);
+    text-shadow: 0 0 6px rgba(56, 189, 248, 0.2);
   }
   100% {
     color: inherit;
@@ -141,15 +140,15 @@ div {
     color: inherit;
     text-shadow: none;
   }
-  38% {
+  30% {
     color: #0369a1;
     text-shadow:
-      0 0 8px rgba(14, 165, 233, 0.34),
-      0 0 16px rgba(56, 189, 248, 0.2);
+      0 0 8px rgba(14, 165, 233, 0.32),
+      0 0 16px rgba(56, 189, 248, 0.18);
   }
-  68% {
+  62% {
     color: #075985;
-    text-shadow: 0 0 5px rgba(14, 165, 233, 0.18);
+    text-shadow: 0 0 5px rgba(14, 165, 233, 0.16);
   }
   100% {
     color: inherit;
@@ -158,11 +157,11 @@ div {
 }
 
 .promem-glow-char-dark {
-  animation: promemLetterBlueGlowDark 780ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
+  animation: promemLetterBlueGlowDark 1050ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .promem-glow-char-light {
-  animation: promemLetterBlueGlowLight 780ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
+  animation: promemLetterBlueGlowLight 1050ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 /* Discreet, unhurried blue sheen & border whisper on click cells / CTAs */
@@ -210,11 +209,11 @@ div {
     rgba(14, 165, 233, 0.08) 72%,
     transparent 100%
   );
-  animation: promemCellSheenSweep 1250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: promemCellSheenSweep 1450ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .promem-cell-ring {
-  animation: promemCellRingPulse 1250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: promemCellRingPulse 1450ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
