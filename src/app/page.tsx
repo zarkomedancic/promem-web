@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import { useLanguage, type Locale } from '@/context/LanguageContext';
 import { PromemLogo } from '@/components/PromemLogo';
+import { GlowText, GlowCellSweep } from '@/components/BlueGlowSweep';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -38,11 +39,10 @@ function LanguageToggle({
         type="button"
         onClick={() => setLocale('hr')}
         aria-pressed={locale === 'hr'}
-        className={`px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-          locale === 'hr'
-            ? 'text-white font-bold bg-white/15'
-            : 'text-slate-200 hover:text-white'
-        }`}
+        className={`px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${locale === 'hr'
+          ? 'text-white font-bold bg-white/15'
+          : 'text-slate-200 hover:text-white'
+          }`}
       >
         HR
       </button>
@@ -53,11 +53,10 @@ function LanguageToggle({
         type="button"
         onClick={() => setLocale('en')}
         aria-pressed={locale === 'en'}
-        className={`px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-          locale === 'en'
-            ? 'text-white font-bold bg-white/15'
-            : 'text-slate-200 hover:text-white'
-        }`}
+        className={`px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${locale === 'en'
+          ? 'text-white font-bold bg-white/15'
+          : 'text-slate-200 hover:text-white'
+          }`}
       >
         EN
       </button>
@@ -354,12 +353,11 @@ export default function Home() {
   };
 
   const panelMotion = (idx: number) =>
-    `transition-all duration-700 ease-out ${
-      activeSection === idx
-        ? 'opacity-100 translate-y-0'
-        : activeSection > idx
-          ? 'opacity-85 -translate-y-4'
-          : 'opacity-85 translate-y-6'
+    `transition-all duration-700 ease-out ${activeSection === idx
+      ? 'opacity-100 translate-y-0'
+      : activeSection > idx
+        ? 'opacity-85 -translate-y-4'
+        : 'opacity-85 translate-y-6'
     }`;
 
   return (
@@ -369,9 +367,8 @@ export default function Home() {
     >
       {/* Sticky Smart Menu / Navbar — Dark Smoked Glass */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-slate-950/70 backdrop-blur-md border-b border-white/10 ${
-          isSticky ? 'shadow-lg shadow-slate-950/30 py-3' : 'py-3.5'
-        }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-slate-950/70 backdrop-blur-md border-b border-white/10 ${isSticky ? 'shadow-lg shadow-slate-950/30 py-3' : 'py-3.5'
+          }`}
       >
         <div className="max-w-6xl mx-auto px-6 flex items-center justify-between gap-4">
           <button
@@ -576,8 +573,12 @@ export default function Home() {
             <h1
               className={`${plusJakartaSans.className} text-2xl sm:text-3xl md:text-[36px] font-extrabold tracking-tight leading-[1.18] max-w-2xl drop-shadow-[0_1px_12px_rgba(255,255,255,0.4)]`}
             >
-              <span className="block text-[#182026]">{t.hero.h1Line1}</span>
-              <span className="block mt-1.5 text-[#2C3742]">{t.hero.h1Line2}</span>
+              <span className="block text-[#182026]">
+                <GlowText text={t.hero.h1Line1} variant="light" delayMs={180} />
+              </span>
+              <span className="block mt-1.5 text-[#2C3742]">
+                <GlowText text={t.hero.h1Line2} variant="light" delayMs={1150} />
+              </span>
             </h1>
 
             <div className="mt-4 space-y-3 text-sm sm:text-[15.5px] text-[#1E262E] leading-relaxed font-medium max-w-2xl text-justify hyphens-none drop-shadow-[0_1px_10px_rgba(255,255,255,0.35)]">
@@ -589,9 +590,10 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => scrollToSection('kontakt')}
-                className="inline-flex items-center justify-center px-7 py-3.5 bg-[#182026] text-slate-50 text-sm sm:text-base font-semibold rounded-[8px] hover:bg-[#008F5F] transition-all duration-200 shadow-lg shadow-slate-950/25 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                className="relative overflow-hidden inline-flex items-center justify-center px-7 py-3.5 bg-[#182026] text-slate-50 text-sm sm:text-base font-semibold rounded-[8px] hover:bg-[#008F5F] transition-all duration-200 shadow-lg shadow-slate-950/25 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
               >
-                {t.hero.cta}
+                <GlowCellSweep delayMs={2100} />
+                <span className="relative z-20">{t.hero.cta}</span>
               </button>
             </div>
 
@@ -630,7 +632,7 @@ export default function Home() {
               <h2
                 className={`${plusJakartaSans.className} text-2xl sm:text-3xl md:text-[36px] font-extrabold text-[#FAF8F5] mt-1.5 tracking-tight leading-[1.16] drop-shadow-[0_4px_20px_rgba(0,0,0,0.92)]`}
               >
-                {t.transformation.heading}
+                <GlowText text={t.transformation.heading} delayMs={180} />
               </h2>
               <div className="w-14 h-[2px] bg-gradient-to-r from-amber-300/90 via-[#34d399] to-transparent mt-3.5" />
             </div>
@@ -650,7 +652,7 @@ export default function Home() {
                     <h3
                       className={`${plusJakartaSans.className} text-lg sm:text-xl font-bold text-[#F5F5F4] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]`}
                     >
-                      {t.transformation.before.heading}
+                      <GlowText text={t.transformation.before.heading} delayMs={1100} />
                     </h3>
                     <span
                       aria-hidden="true"
@@ -689,7 +691,7 @@ export default function Home() {
                     <h3
                       className={`${plusJakartaSans.className} text-lg sm:text-xl font-bold text-[#FAF8F5] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]`}
                     >
-                      {t.transformation.after.heading}
+                      <GlowText text={t.transformation.after.heading} delayMs={1650} />
                     </h3>
                     <span
                       aria-hidden="true"
@@ -765,13 +767,12 @@ export default function Home() {
               {t.services.cards.map((card, idx) => (
                 <div
                   key={idx}
-                  className={`flex flex-col justify-between ${
-                    idx === 0
-                      ? 'md:pr-8'
-                      : idx === 1
-                        ? 'md:px-8'
-                        : 'md:pl-8'
-                  }`}
+                  className={`flex flex-col justify-between ${idx === 0
+                    ? 'md:pr-8'
+                    : idx === 1
+                      ? 'md:px-8'
+                      : 'md:pl-8'
+                    }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3 mb-3">
