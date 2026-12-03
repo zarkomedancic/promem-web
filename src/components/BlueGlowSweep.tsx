@@ -1,121 +1,116 @@
 "use client";
 // src/components/BlueGlowSweep.tsx
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
-const ActiveSectionContext = createContext<number | null>(null);
+// Reading cadence constants (brisk natural reading speed, ~28-32% faster than before)
+const CHAR_STEP_MS = 48;       // ~20.8 chars/sec brisk natural reading
+const SPACE_PAUSE_MS = 32;     // crisp word separation
+const COMMA_PAUSE_MS = 130;    // brief clause breath (, ; - —)
+const PERIOD_PAUSE_MS = 210;   // sentence breath (. : ? !)
+export const CHAR_GLOW_MS = 620; // must match CSS animation duration so tails NEVER overlap
+const ITEM_GAP_MS = 120;       // clean beat after previous element completely finishes glowing
 
-export function SectionGlowProvider({
-  activeSection,
-  children,
-}: {
-  activeSection: number;
-  children: React.ReactNode;
-}) {
-  return (
-    <ActiveSectionContext.Provider value={activeSection}>
-      {children}
-    </ActiveSectionContext.Provider>
-  );
+/**
+ * Exact millisecond duration from the first character lighting up
+ * until the LAST character has largely finished its glow tail,
+ * guaranteeing strict sequential reading with zero overlap.
+ */
+export function getExactSequenceMs(text: string): number {
+  let cursor = 0;
+  for (const ch of Array.from(text)) {
+    if (/\s/.test(ch)) {
+      cursor += SPACE_PAUSE_MS;
+    } else if (/[.,;—–-]/.test(ch)) {
+      cursor += COMMA_PAUSE_MS;
+    } else if ([":", "?", "!"].includes(ch)) {
+      cursor += PERIOD_PAUSE_MS;
+    } else {
+      cursor += CHAR_STEP_MS;
+    }
+  }
+  // Add tail settle time so previous sentence finishes glowing before next begins
+  return cursor + Math.round(CHAR_GLOW_MS * 0.78) + ITEM_GAP_MS;
 }
 
 /**
- * Estimates how long (ms) a string takes to "speak" using the exact same
- * rhythm rules as GlowText so subheadings & buttons can follow naturally.
+ * Bulletproof trigger: checks whether this element's parent <section>
+ * currently covers the middle band of the viewport. Works identically across
+ * all slides (1..6), custom smooth scrolling, navbar jumps, and mobile.
  */
-export function estimateSpeechMs(text: string): number {
-  let t = 0;
-  for (const ch of Array.from(text)) {
-    if (/\s/.test(ch)) {
-      t += 48;
-    } else if (/[.,;—–-]/.test(ch)) {
-      t += 210;
-    } else if ([":", "?", "!"].includes(ch)) {
-      t += 320;
-    } else {
-      t += 72;
-    }
-  }
-  return t;
-}
-
-function useSectionTrigger(
-  ref: React.RefObject<HTMLElement | null>,
-  sectionIndex?: number
-) {
-  const activeSection = useContext(ActiveSectionContext);
+function useActiveSlideTrigger(ref: React.RefObject<HTMLElement | null>) {
   const [playId, setPlayId] = useState(0);
-  const wasActiveRef = useRef(false);
+  const activeRef = useRef(false);
 
-  // Primary trigger: synced directly with page.tsx activeSection state
   useEffect(() => {
-    if (sectionIndex === undefined || activeSection === null) return;
-
     if (
-      typeof window !== "undefined" &&
+      typeof window === "undefined" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
     }
 
-    const isNowActive = activeSection === sectionIndex;
-    if (isNowActive && !wasActiveRef.current) {
-      wasActiveRef.current = true;
-      setPlayId((prev) => prev + 1);
-    } else if (!isNowActive && wasActiveRef.current) {
-      wasActiveRef.current = false;
-    }
-  }, [activeSection, sectionIndex]);
+    let rafId = 0;
 
-  // Fallback trigger if used without explicit sectionIndex (e.g. dynamic success message)
-  useEffect(() => {
-    if (sectionIndex !== undefined) return;
-    const el = ref.current;
-    if (!el) return;
+    const checkPosition = () => {
+      const el = ref.current;
+      if (!el) return;
+      const section = (el.closest("section") ?? el) as HTMLElement;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
 
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+      // Active when the section spans across the viewport's central reading zone (45% of screen height)
+      const probeY = vh * 0.45;
+      const isCentered = rect.top <= probeY && rect.bottom >= probeY;
 
-    const observeTarget = el.closest("[data-snap-section]") ?? el;
-    let inView = false;
+      // Reset once the section moves meaningfully away so scrolling back always replays
+      const isCompletelyAway = rect.bottom < vh * 0.15 || rect.top > vh * 0.85;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.18 && !inView) {
-            inView = true;
-            setPlayId((prev) => prev + 1);
-          } else if (!entry.isIntersecting && inView) {
-            inView = false;
-          }
-        }
-      },
-      { threshold: [0, 0.18] }
-    );
+      if (isCentered && !activeRef.current) {
+        activeRef.current = true;
+        setPlayId((prev) => prev + 1);
+      } else if (isCompletelyAway && activeRef.current) {
+        activeRef.current = false;
+      }
+    };
 
-    observer.observe(observeTarget);
-    return () => observer.disconnect();
-  }, [ref, sectionIndex]);
+    const onScrollOrResize = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkPosition);
+    };
+
+    // Initial check on mount + slight settle check
+    checkPosition();
+    const initTimer = window.setTimeout(checkPosition, 120);
+
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+
+    return () => {
+      window.clearTimeout(initTimer);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
+  }, [ref]);
 
   return playId;
 }
 
+export function SectionGlowProvider({
+  children,
+}: {
+  activeSection?: number;
+  children: React.ReactNode;
+}) {
+  return <>{children}</>;
+}
+
 export function GlowText({
   text,
-  sectionIndex,
-  delayMs = 0,
-  afterText,
+  delayMs = 180,
+  afterTexts = [],
+  afterCellsCount = 0,
   variant = "dark",
   className,
 }: {
@@ -123,17 +118,25 @@ export function GlowText({
   sectionIndex?: number;
   delayMs?: number;
   afterText?: string;
+  afterTexts?: string[];
+  afterCellsCount?: number;
   variant?: "dark" | "light";
   className?: string;
 }) {
   const spanRef = useRef<HTMLSpanElement>(null);
-  const playId = useSectionTrigger(spanRef, sectionIndex);
+  const playId = useActiveSlideTrigger(spanRef);
 
-  const computedBaseDelay = useMemo(() => {
-    return delayMs + (afterText ? estimateSpeechMs(afterText) + 260 : 0);
-  }, [delayMs, afterText]);
+  const startDelayMs = useMemo(() => {
+    let total = delayMs;
+    for (const prev of afterTexts) {
+      if (prev) total += getExactSequenceMs(prev);
+    }
+    if (afterCellsCount > 0) {
+      total += afterCellsCount * 950;
+    }
+    return total;
+  }, [delayMs, afterTexts, afterCellsCount]);
 
-  // Build words with realistic human speaking timestamps per character
   const wordsWithTimings = useMemo(() => {
     const rawTokens = text.split(/(\s+)/);
     const items: Array<
@@ -146,7 +149,7 @@ export function GlowText({
     rawTokens.forEach((token, idx) => {
       if (!token) return;
       if (/^\s+$/.test(token)) {
-        cursorMs += 48; // micro-breath between words
+        cursorMs += SPACE_PAUSE_MS;
         items.push({ type: "space", key: idx });
         return;
       }
@@ -154,11 +157,11 @@ export function GlowText({
       const chars = Array.from(token).map((ch) => {
         const atMs = cursorMs;
         if (/[.,;—–-]/.test(ch)) {
-          cursorMs += 210; // natural clause pause
+          cursorMs += COMMA_PAUSE_MS;
         } else if ([":", "?", "!"].includes(ch)) {
-          cursorMs += 320; // sentence pause
+          cursorMs += PERIOD_PAUSE_MS;
         } else {
-          cursorMs += 72; // calm human speaking syllable speed (~13.8 chars/sec)
+          cursorMs += CHAR_STEP_MS;
         }
         return { ch, atMs };
       });
@@ -190,7 +193,7 @@ export function GlowText({
                   style={
                     playId > 0
                       ? {
-                          animationDelay: `${computedBaseDelay + c.atMs}ms`,
+                          animationDelay: `${startDelayMs + c.atMs}ms`,
                         }
                       : undefined
                   }
@@ -207,20 +210,29 @@ export function GlowText({
 }
 
 export function GlowCellSweep({
-  sectionIndex,
-  delayMs = 400,
-  afterText,
+  delayMs = 180,
+  afterTexts = [],
+  afterCellsCount = 0,
 }: {
   sectionIndex?: number;
   delayMs?: number;
   afterText?: string;
+  afterTexts?: string[];
+  afterCellsCount?: number;
 }) {
   const spanRef = useRef<HTMLSpanElement>(null);
-  const playId = useSectionTrigger(spanRef, sectionIndex);
+  const playId = useActiveSlideTrigger(spanRef);
 
   const totalDelay = useMemo(() => {
-    return delayMs + (afterText ? estimateSpeechMs(afterText) + 220 : 0);
-  }, [delayMs, afterText]);
+    let total = delayMs;
+    for (const prev of afterTexts) {
+      if (prev) total += getExactSequenceMs(prev);
+    }
+    if (afterCellsCount > 0) {
+      total += afterCellsCount * 950;
+    }
+    return total;
+  }, [delayMs, afterTexts, afterCellsCount]);
 
   return (
     <span
