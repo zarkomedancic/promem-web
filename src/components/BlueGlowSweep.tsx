@@ -30,7 +30,7 @@ export function getExactSequenceMs(text: string): number {
     }
   }
   // Add tail settle time so previous sentence finishes glowing before next begins
-  return cursor + Math.round(CHAR_GLOW_MS * 0.78) + ITEM_GAP_MS;
+  return cursor + CHAR_GLOW_MS + 160;
 }
 
 /**
