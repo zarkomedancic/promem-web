@@ -333,7 +333,14 @@ export default function Home() {
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, phone, message }),
+      });
+      if (!res.ok) {
+        throw new Error('Submission failed');
+      }
       setSubmitSuccess(true);
       setName('');
       setEmail('');
